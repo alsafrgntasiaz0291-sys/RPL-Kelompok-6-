@@ -1,0 +1,12 @@
+<?php
+require 'includes/auth.php'; require 'config/koneksi.php'; require 'includes/functions.php';
+$pageTitle='Pembayaran Kas';
+if($_SERVER['REQUEST_METHOD']==='POST'){$pdo->prepare("INSERT INTO pembayaran(id_siswa,tanggal,nominal,keterangan) VALUES(?,?,?,?)")->execute([(int)$_POST['id_siswa'],$_POST['tanggal'],(float)$_POST['nominal'],trim($_POST['keterangan'])]);set_flash('Pembayaran kas berhasil disimpan.');header('Location: pembayaran.php');exit;}
+$siswa=$pdo->query("SELECT id_siswa,nis,nama FROM siswa ORDER BY nama")->fetchAll();
+$rows=$pdo->query("SELECT p.*,s.nama,s.nis FROM pembayaran p JOIN siswa s ON p.id_siswa=s.id_siswa ORDER BY p.tanggal DESC,p.id_pembayaran DESC")->fetchAll();
+require 'includes/header.php';
+?>
+<div class="app"><?php require 'includes/sidebar.php'; ?><main class="main"><div class="topbar"><small>Pembayaran Kas</small><span class="user-pill"><?= e($_SESSION['user']['nama']) ?></span></div><h1 class="page-heading">Pembayaran Kas</h1><p class="subheading">Catat uang kas yang dibayar siswa</p><?php show_flash(); ?>
+<div class="content-grid"><section class="panel"><h3>Input Pembayaran</h3><form method="post" class="form-grid"><div class="field"><label>Nama Siswa</label><select name="id_siswa" required><option value="">Pilih siswa</option><?php foreach($siswa as $s): ?><option value="<?= $s['id_siswa'] ?>"><?= e($s['nama'].' - '.$s['nis']) ?></option><?php endforeach; ?></select></div><div class="field"><label>Tanggal</label><input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></div><div class="field"><label>Jumlah Bayar</label><input type="number" name="nominal" min="1" required placeholder="Contoh: 10000"></div><div class="field"><label>Keterangan</label><input name="keterangan" placeholder="Contoh: Kas minggu ke-4"></div><button class="btn green-btn">Simpan Pembayaran</button></form></section>
+<section class="panel"><h3>Riwayat Pembayaran</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Siswa</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody><?php foreach($rows as $r): ?><tr><td><?= date('d M Y',strtotime($r['tanggal'])) ?></td><td><?= e($r['nama']) ?></td><td class="green"><?= rupiah($r['nominal']) ?></td><td><?= e($r['keterangan']) ?></td></tr><?php endforeach; if(!$rows): ?><tr><td colspan="4" class="empty">Belum ada pembayaran.</td></tr><?php endif; ?></tbody></table></div></section></div>
+</main></div></body></html>
